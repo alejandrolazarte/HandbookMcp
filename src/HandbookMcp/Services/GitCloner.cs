@@ -5,7 +5,7 @@ namespace HandbookMcp.Services;
 
 public static class GitCloner
 {
-    public static async Task CloneAsync(string repoUrl, ILogger logger, string? targetPath = null)
+    public static async Task<string> CloneAsync(string repoUrl, ILogger logger, string? targetPath = null)
     {
         if (string.IsNullOrWhiteSpace(repoUrl))
             throw new ArgumentException("repoUrl must be provided", nameof(repoUrl));
@@ -15,7 +15,7 @@ public static class GitCloner
         if (Directory.Exists(targetPath))
         {
             logger.LogInformation("Target path {TargetPath} already exists. Skipping clone.", targetPath);
-            return;
+            return targetPath;
         }
 
         var startInfo = new ProcessStartInfo
@@ -39,5 +39,7 @@ public static class GitCloner
         {
             throw new Exception($"Git clone failed with exit code {process.ExitCode}");
         }
+
+        return targetPath;
     }
 }
